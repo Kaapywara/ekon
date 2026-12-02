@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ekon - Frente de caixa</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#productSearch">Ir para a busca</a>
+    <main class="pos-shell">
+      <section class="workspace" aria-label="Operacao de venda">
+        <header class="workspace-header">
+          <div>
+            <div class="title-line">
+              <span class="workspace-brand">
+                <span class="brand-wordmark">
+                  <img class="brand-light" src="assets/ekon-wordmark-light.png" alt="Ekon" />
+                  <img class="brand-dark" src="assets/ekon-wordmark-dark.png" alt="Ekon" />
+                </span>
+                <span class="module-name">/ CAIXA</span>
+              </span>
+            </div>
+            <h1>Venda atual</h1>
+          </div>
+          <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">
+              <span id="themeLabel">Modo escuro</span>
+              <span class="theme-switch" aria-hidden="true"><span></span></span>
+            </button>
+            <div class="sale-number"><span>Registro</span><strong id="saleNumber">Nova venda</strong></div>
+          </div>
+        </header>
+
+        <div class="search-row">
+          <label class="search-field">
+            <span>Produto ou c&oacute;digo</span>
+            <input id="productSearch" type="search" placeholder="Nome, c&oacute;digo ou EAN" autocomplete="off" title="Buscar produto (F2)" />
+          </label>
+          <button id="openProducts" class="secondary-button" type="button">Abrir cat&aacute;logo</button>
+        </div>
+
+        <div class="sale-context">
+          <button id="customerButton" class="context-button" type="button" title="Selecionar cliente (F4)">
+            <span>Cliente</span><strong id="customerName">Consumidor final</strong>
+          </button>
+          <div class="context-item"><span>Opera&ccedil;&atilde;o</span><strong>Venda no balc&atilde;o</strong></div>
+          <button id="connectionToggle" class="connection-status" type="button" title="Verificar conexão com o servidor" aria-label="Verificar conexão com o servidor">
+            <i></i><span id="connectionLabel">Conectando</span>
+          </button>
+        </div>
+
+        <nav class="view-tabs" aria-label="Visualizacao da venda" role="tablist">
+          <button class="tab-button" data-view="products" type="button" role="tab" aria-controls="productsView" aria-selected="false">Produtos</button>
+          <button class="tab-button active" data-view="cart" type="button" role="tab" aria-controls="cartView" aria-selected="true">Venda <span id="cartBadge">0</span></button>
+          <button class="tab-button" data-view="history" type="button" role="tab" aria-controls="historyView" aria-selected="false">Hist&oacute;rico</button>
+        </nav>
+
+        <section id="productsView" class="content-view hidden" role="tabpanel" aria-label="Catalogo de produtos">
+          <div class="catalog-toolbar"><span>Cat&aacute;logo do estabelecimento</span><button id="newProduct" class="secondary-button" type="button">Cadastrar produto</button></div>
+          <div class="category-filter" id="categoryFilter"></div>
+          <div class="product-grid" id="productGrid"></div>
+          <p id="emptyProducts" class="empty-message hidden">Nenhum produto encontrado. Cadastre o primeiro produto ou tente outra busca.</p>
+        </section>
+
+        <section id="cartView" class="content-view" role="tabpanel" aria-label="Itens da venda">
+          <div class="items-table">
+            <div class="table-row table-heading">
+              <span>Produto</span><span>Quantidade</span><span>Pre&ccedil;o unit&aacute;rio</span><span>Total</span><span></span>
+            </div>
+            <div id="cartRows"></div>
+          </div>
+          <div id="emptyCart" class="empty-state sale-empty hidden">
+            <div><strong>Venda vazia</strong><p>Nenhum item adicionado</p></div>
+            <button id="emptyAddProduct" class="secondary-button" type="button">Abrir cat&aacute;logo</button>
+          </div>
+        </section>
+
+        <section id="historyView" class="content-view hidden" role="tabpanel" aria-label="Hist&oacute;rico de vendas">
+          <div class="catalog-toolbar"><span>Vendas registradas no banco</span><button id="refreshHistory" class="secondary-button" type="button">Atualizar</button></div>
+          <div id="historyList" class="history-list"></div>
+          <p id="emptyHistory" class="empty-message hidden">Nenhuma venda registrada ainda.</p>
+        </section>
+
+        <footer class="workspace-footer">
+          <div class="footer-actions">
+            <button id="cancelSale" class="text-button danger" type="button">Cancelar venda</button>
+            <button id="suspendSale" class="text-button" type="button">Suspender venda</button>
+            <button id="openSuspended" class="text-button" type="button">Suspensas <span id="suspendedBadge">0</span></button>
+          </div>
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+          <p><strong id="itemCount">0</strong> itens adicionados</p>
+        </footer>
+      </section>
+
+      <aside class="summary-panel" aria-label="Resumo da venda">
+        <header class="operator-card">
+          <div class="operator-info">
+            <span>Operador</span><strong>N&atilde;o identificado</strong>
+            <small id="currentDate"></small>
+          </div>
+          <div class="brand-identity">
+            <span class="brand-symbol" aria-hidden="true">
+              <img class="brand-light" src="assets/ekon-symbol-light.png" alt="" />
+              <img class="brand-dark" src="assets/ekon-symbol-dark.png" alt="" />
+            </span>
+          </div>
+        </header>
+
+        <section class="payment-section">
+          <div class="section-heading"><div><strong>Pagamento</strong></div></div>
+          <button id="paymentMethod" class="payment-method" type="button" title="Informar forma de pagamento (F8)">
+            <span><strong id="paymentName">A definir</strong><small id="paymentDetail">Selecionar forma</small></span>
+            <span class="payment-action">Alterar</span>
+          </button>
+        </section>
+
+        <section class="totals-section">
+          <div class="value-line"><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
+          <div class="value-line discount"><span>Desconto aplicado</span><strong id="discountValue">- R$ 0,00</strong></div>
+          <button id="applyDiscount" class="discount-button" type="button" title="Aplicar desconto (F6)">Aplicar desconto</button>
+        </section>
+
+        <section class="grand-total">
+          <span>Total a pagar</span>
+          <strong id="grandTotal"><small>R$</small> 0,00</strong>
+          <p id="savingText">Nenhum desconto aplicado</p>
+        </section>
+
+        <section class="sale-details">
+          <div class="detail-grid">
+            <div><span>Itens</span><strong id="summaryItemCount">0</strong></div>
+            <div><span>Cliente</span><strong id="summaryCustomer">Consumidor final</strong></div>
+          </div>
+          <div id="focusedItem" class="focused-item hidden">
+            <span>Item selecionado</span>
+            <div><strong id="focusedItemName"></strong><strong id="focusedItemTotal"></strong></div>
+          </div>
+          <div id="offlineNotice" class="offline-notice hidden"><strong>Sem conex&atilde;o com a API</strong><span>O carrinho permanece neste navegador, mas n&atilde;o &eacute; poss&iacute;vel registrar a venda at&eacute; reconectar.</span></div>
+        </section>
+
+        <footer class="summary-footer">
+          <button id="finishSale" class="finish-button" type="button" title="Finalizar venda (F10)"><span>Finalizar venda</span><span aria-hidden="true">&rarr;</span></button>
+        </footer>
+      </aside>
+    </main>
+
+    <dialog id="paymentDialog" class="app-dialog">
+      <form method="dialog">
+        <header><div><p class="eyebrow">Forma informada</p><h2>Como a venda foi recebida?</h2></div><button value="cancel" aria-label="Fechar">&times;</button></header>
+        <div class="payment-options">
+          <button value="Dinheiro" type="submit">Dinheiro<small>Recebido no caixa</small></button>
+          <button value="Pix" type="submit">Pix<small>Conferido fora do Ekon</small></button>
+          <button value="D&eacute;bito" type="submit">D&eacute;bito<small>Maquininha do estabelecimento</small></button>
+          <button value="Cr&eacute;dito" type="submit">Cr&eacute;dito<small>Maquininha do estabelecimento</small></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="receiptDialog" class="app-dialog receipt-dialog">
+      <div class="receipt-content">
+        <header>
+          <div><p class="eyebrow">Registro conclu&iacute;do</p><h2>Venda registrada</h2></div>
+          <button id="closeReceipt" class="dialog-close" type="button" aria-label="Fechar">&times;</button>
+        </header>
+        <div class="receipt-status"><span>OK</span><div><strong id="receiptSale">Venda registrada</strong><small id="receiptTime"></small></div></div>
+        <div class="receipt-list-heading"><strong id="receiptItemCount">0 itens</strong><button id="toggleReceiptItems" class="text-button hidden" type="button" aria-expanded="false">Ver todos</button></div>
+        <div id="receiptItems" class="receipt-items"></div>
+        <div class="receipt-payment"><span id="receiptPayment">Forma informada: Cr&eacute;dito</span><strong id="receiptTotal">R$ 0,00</strong></div>
+        <div class="receipt-actions">
+          <button id="printReceipt" class="secondary-button" type="button">Imprimir resumo n&atilde;o fiscal</button>
+          <button id="copyReceipt" class="secondary-button" type="button">Copiar resumo</button>
+          <button id="newSale" class="primary-button" type="button">Nova venda</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="discountDialog" class="app-dialog small-dialog">
+      <form id="discountForm" method="dialog">
+        <header><div><p class="eyebrow">Desconto</p><h2>Aplicar desconto</h2></div><button value="cancel" aria-label="Fechar">&times;</button></header>
+        <label class="dialog-field">Valor em reais<input id="discountInput" type="number" min="0" step="0.01" placeholder="0,00" /></label>
+        <p id="discountError" class="form-error hidden"></p>
+        <div class="dialog-actions"><button value="cancel" formnovalidate class="secondary-button">Cancelar</button><button value="default" class="primary-button">Aplicar</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="customerDialog" class="app-dialog small-dialog">
+      <form id="customerForm" method="dialog">
+        <header><div><p class="eyebrow">Cliente</p><h2>Identificar cliente</h2></div><button value="cancel" aria-label="Fechar">&times;</button></header>
+        <label class="dialog-field">Nome<input id="customerInputName" type="text" placeholder="Nome do cliente" /></label>
+        <div class="dialog-actions"><button id="clearCustomer" value="clear" formnovalidate class="secondary-button">Consumidor final</button><button value="default" class="primary-button">Confirmar</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="suspendedDialog" class="app-dialog">
+      <div class="receipt-content">
+        <header><div><p class="eyebrow">Neste navegador</p><h2>Vendas suspensas</h2></div><button id="closeSuspended" class="dialog-close" type="button" aria-label="Fechar">&times;</button></header>
+        <p class="local-note">Estas vendas n&atilde;o est&atilde;o no banco. Retome-as neste navegador antes de limpar seus dados.</p>
+        <div id="suspendedList" class="suspended-list"></div>
+      </div>
+    </dialog>
+
+    <dialog id="productDialog" class="app-dialog small-dialog">
+      <form id="productForm" method="dialog">
+        <header><div><p class="eyebrow">Cat&aacute;logo</p><h2>Cadastrar produto</h2></div><button value="cancel" aria-label="Fechar">&times;</button></header>
+        <label class="dialog-field">C&oacute;digo ou EAN<input id="productCode" type="text" maxlength="64" required autocomplete="off" /></label>
+        <label class="dialog-field">Nome<input id="productName" type="text" maxlength="160" required /></label>
+        <label class="dialog-field">Descri&ccedil;&atilde;o curta<input id="productDetail" type="text" maxlength="160" /></label>
+        <label class="dialog-field">Categoria<input id="productCategory" type="text" maxlength="80" value="Geral" required /></label>
+        <label class="dialog-field">Pre&ccedil;o em reais<input id="productPrice" type="number" min="0" step="0.01" required inputmode="decimal" /></label>
+        <p id="productError" class="form-error hidden"></p>
+        <div class="dialog-actions"><button value="cancel" formnovalidate class="secondary-button">Cancelar</button><button id="saveProduct" value="default" class="primary-button">Cadastrar</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="checkoutDialog" class="app-dialog checkout-dialog">
+      <div class="checkout-content">
+        <header><div><p class="eyebrow">Finaliza&ccedil;&atilde;o</p><h2>Finalizar venda</h2></div><button id="closeCheckout" class="dialog-close" type="button" aria-label="Fechar">&times;</button></header>
+        <div class="checkout-total"><span>Total da venda</span><strong id="checkoutTotal">R$ 0,00</strong></div>
+        <button id="checkoutPayment" class="checkout-payment" type="button"><span>Forma informada</span><strong id="checkoutPaymentName">A definir</strong><small>Alterar forma</small></button>
+        <p id="checkoutError" class="form-error hidden"></p>
+        <p class="checkout-note">Confira o recebimento na maquininha ou no caixa antes de registrar.</p>
+        <div class="dialog-actions"><button id="backCheckout" class="secondary-button" type="button">Voltar</button><button id="confirmSale" class="primary-button" type="button">Finalizar venda</button></div>
+      </div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
